@@ -41,6 +41,9 @@ import {
 import {
   ArticleBodyRenderingService
 } from '../services/article-body-rendering.service';
+import {
+  ExternalLinkFaviconService
+} from '../../../shared/services/external-link-favicon.service';
 
 interface ArticlePageState {
   status: 'loading' | 'ready' | 'not-found' | 'error';
@@ -68,6 +71,7 @@ export class ArticlePage {
   private readonly title = inject(Title);
   private readonly seo = inject(SeoService);
   private readonly articleBodyRendering = inject(ArticleBodyRenderingService);
+  readonly externalLinkFavicon = inject(ExternalLinkFaviconService);
 
   private readonly queryParamMap = toSignal(
     this.route.queryParamMap,
@@ -151,6 +155,9 @@ export class ArticlePage {
               body,
               article.body
             );
+
+          this.externalLinkFavicon
+            .enhance(body);
         }
 
         this.highlightCode();

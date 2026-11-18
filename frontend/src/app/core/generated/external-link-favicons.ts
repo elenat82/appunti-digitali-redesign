@@ -1,0 +1,60 @@
+/**
+ * Mappa delle favicon self-hosted dei domini esterni.
+ *
+ * File generato automaticamente da scripts/generate-favicons.mjs.
+ * Non modificare manualmente.
+ */
+export const EXTERNAL_LINK_FAVICONS:
+  Readonly<Record<string, string>> =
+{
+  "alistapart.com": "/assets/favicons/alistapart.com.jpg",
+  "artsandculture.google.com": "/assets/favicons/artsandculture.google.com.png",
+  "babeljs.io": "/assets/favicons/babeljs.io.png",
+  "bradfrost.com": "/assets/favicons/bradfrost.com.png",
+  "browserdefaultstyles.com": "/assets/favicons/browserdefaultstyles.com.svg",
+  "caniuse.com": "/assets/favicons/caniuse.com.png",
+  "colorvisiontesting.com": "/assets/favicons/colorvisiontesting.com.png",
+  "console.spec.whatwg.org": "/assets/favicons/console.spec.whatwg.org.svg",
+  "developer.android.com": "/assets/favicons/developer.android.com.png",
+  "developer.mozilla.org": "/assets/favicons/developer.mozilla.org.png",
+  "developers.google.com": "/assets/favicons/developers.google.com.png",
+  "ecma-international.org": "/assets/favicons/ecma-international.org.png",
+  "eventipa.formez.it": "/assets/favicons/eventipa.formez.it.webp",
+  "gerireid.com": "/assets/favicons/gerireid.com.svg",
+  "github.com": "/assets/favicons/github.com.svg",
+  "howdns.works": "/assets/favicons/howdns.works.png",
+  "html.spec.whatwg.org": "/assets/favicons/html.spec.whatwg.org.svg",
+  "indicepa.gov.it": "/assets/favicons/indicepa.gov.it.png",
+  "it.wikipedia.org": "/assets/favicons/it.wikipedia.org.png",
+  "jsonapi.org": "/assets/favicons/jsonapi.org.svg",
+  "kotlinlang.org": "/assets/favicons/kotlinlang.org.png",
+  "labex.io": "/assets/favicons/labex.io.ico",
+  "linux-commands.labex.io": "/assets/favicons/linux-commands.labex.io.ico",
+  "medium.com": "/assets/favicons/medium.com.ico",
+  "meyerweb.com": "/assets/favicons/meyerweb.com.ico",
+  "open-meteo.com": "/assets/favicons/open-meteo.com.ico",
+  "remysharp.com": "/assets/favicons/remysharp.com.png",
+  "sass-lang.com": "/assets/favicons/sass-lang.com.png",
+  "security.polito.it": "/assets/favicons/security.polito.it.png",
+  "silktide.com": "/assets/favicons/silktide.com.png",
+  "spin.atomicobject.com": "/assets/favicons/spin.atomicobject.com.png",
+  "stackoverflow.com": "/assets/favicons/stackoverflow.com.png",
+  "tc39.es": "/assets/favicons/tc39.es.png",
+  "twig.symfony.com": "/assets/favicons/twig.symfony.com.png",
+  "twitter.com": "/assets/favicons/twitter.com.png",
+  "validator.w3.org": "/assets/favicons/validator.w3.org.png",
+  "www-users.cse.umn.edu": "/assets/favicons/www-users.cse.umn.edu.ico",
+  "www.agid.gov.it": "/assets/favicons/www.agid.gov.it.ico",
+  "www.currency-iso.org": "/assets/favicons/www.currency-iso.org.ico",
+  "www.drupal.org": "/assets/favicons/www.drupal.org.png",
+  "www.drush.org": "/assets/favicons/www.drush.org.png",
+  "www.fontsquirrel.com": "/assets/favicons/www.fontsquirrel.com.svg",
+  "www.google.com": "/assets/favicons/www.google.com.ico",
+  "www.hongkiat.com": "/assets/favicons/www.hongkiat.com.png",
+  "www.php-fig.org": "/assets/favicons/www.php-fig.org.png",
+  "www.php.net": "/assets/favicons/www.php.net.png",
+  "www.scrum.org": "/assets/favicons/www.scrum.org.ico",
+  "www.w3.org": "/assets/favicons/www.w3.org.png",
+  "www.wireshark.org": "/assets/favicons/www.wireshark.org.ico",
+  "www.youtube.com": "/assets/favicons/www.youtube.com.png"
+};

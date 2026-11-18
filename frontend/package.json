@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "favicons": "node scripts/generate-favicons.mjs",
+    "favicons:refresh": "node scripts/generate-favicons.mjs --refresh",
+    "prestart": "node scripts/generate-favicons.mjs --api-base-url=http://backend.ddev.site",
     "start": "ng serve",
     "build": "ng build",
     "postbuild": "node scripts/generate-sitemap.mjs",

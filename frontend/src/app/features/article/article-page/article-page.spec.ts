@@ -67,6 +67,22 @@ describe('ArticlePage', () => {
     weight: 0
   };
 
+  const externalLinksArticle: Article = {
+    ...article,
+    body: `
+    <p>
+      Consulta
+      <a href="https://developer.mozilla.org">
+        MDN
+      </a>
+      e
+      <a href="https://agilemanifesto.org">
+        Agile Manifesto
+      </a>.
+    </p>
+  `
+  };
+
   const codePenConsentStatus =
     signal<
       'unknown' |
@@ -856,4 +872,74 @@ describe('ArticlePage', () => {
       'Concetti fondamentali comuni a tutte le versioni di Angular'
     );
   });
+
+  it('aggiunge la favicon ai link esterni del body quando disponibile', async () => {
+    contentRepositoryMock
+      .getArticlesByArea
+      .mockReturnValue(
+        of([
+          externalLinksArticle
+        ])
+      );
+
+    createComponent();
+
+    await fixture.whenStable();
+
+    const element =
+      fixture.nativeElement as HTMLElement;
+
+    const link =
+      element.querySelector<HTMLAnchorElement>(
+        '.article-body a[href="https://developer.mozilla.org"]'
+      );
+
+    const favicon =
+      link?.querySelector<HTMLImageElement>(
+        '.external-link-favicon'
+      );
+
+    expect(favicon).toBeTruthy();
+
+    expect(favicon?.alt).toBe('');
+  });
+
+  it('usa il fallback quando il link esterno non ha favicon', async () => {
+    contentRepositoryMock
+      .getArticlesByArea
+      .mockReturnValue(
+        of([
+          externalLinksArticle
+        ])
+      );
+
+    createComponent();
+
+    await fixture.whenStable();
+
+    const element =
+      fixture.nativeElement as HTMLElement;
+
+    const link =
+      element.querySelector<HTMLAnchorElement>(
+        '.article-body a[href="https://agilemanifesto.org"]'
+      );
+
+    expect(
+      link?.querySelector(
+        '.external-link-fallback-icon'
+      )
+    ).toBeTruthy();
+
+    expect(
+      link?.textContent
+    ).toContain(
+      'Agile Manifesto'
+    );
+
+    expect(
+      link?.textContent
+    ).not.toContain('↗');
+  });
+
 });

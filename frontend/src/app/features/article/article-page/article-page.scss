@@ -43,12 +43,16 @@
 .article-resources ul li {}
 
 .article-resources ul li a {
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  padding-bottom: .5rem;
-  padding-top: .5rem;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
   width: 100%;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+
+  overflow-wrap: anywhere;
+  text-decoration: none;
 }
 
 .article-resources ul li a:hover {
@@ -56,6 +60,33 @@
       var(--color-background) 5%,
       #ddd);
 }
+
+.external-link-favicon {
+  flex: 0 0 auto;
+
+  width: 1rem;
+  height: 1rem;
+
+  object-fit: contain;
+}
+
+.external-link-fallback-icon {
+  flex: 0 0 auto;
+
+  display: inline-grid;
+  place-items: center;
+
+  width: 1rem;
+  height: 1rem;
+
+  color: var(--color-primary);
+
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+
 
 @media (max-width: 1400px) {
   .article-layout--with-resources {

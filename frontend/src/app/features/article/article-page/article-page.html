@@ -27,6 +27,17 @@
       @for (link of article.externalLinks; track link.url) {
       <li>
         <a [href]="link.url" target="_blank" rel="noopener noreferrer">
+          @if (
+          externalLinkFavicon.getFaviconUrl(link.url);
+          as faviconUrl
+          ) {
+          <img class="external-link-favicon" [src]="faviconUrl" alt="" width="16" height="16">
+          } @else {
+          <span class="external-link-fallback-icon" aria-hidden="true">
+            ↗
+          </span>
+          }
+
           {{ link.title || link.url }}
 
           <span class="visually-hidden">
