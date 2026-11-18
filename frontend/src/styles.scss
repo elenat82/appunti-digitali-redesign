@@ -214,6 +214,80 @@ h6 {
   background-color: #c9e1bd;
 }
 
+.article-body a {
+  color: var(--color-primary);
+
+  text-decoration-line: underline;
+  text-decoration-color:
+    color-mix(
+      in srgb,
+      currentColor 55%,
+      transparent
+    );
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.article-body a:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+.article-body a:focus-visible {
+  outline: 2px solid var(--color-accent-pink);
+  outline-offset: 0.2rem;
+}
+
+.article-body :not(pre) > code {
+  padding: 0.1em 0.3em;
+
+  background-color:
+    color-mix(
+      in srgb,
+      var(--color-primary) 12%,
+      var(--color-surface)
+    );
+
+  border-radius: 0.2rem;
+
+  font-family: monospace;
+  font-size: 0.95em;
+}
+
+.article-body .tip {
+  margin-block: 1.5rem;
+
+  padding:
+    1rem
+    1.5rem
+    1rem
+    4rem;
+
+  background-color: #fefaf1;
+
+  background-image:
+    url('/assets/images/blue-line.svg'),
+    url('/assets/images/red-line.svg');
+
+  background-size:
+    100% 2.5rem,
+    28px 28px;
+
+  background-repeat:
+    repeat,
+    repeat-y;
+
+  background-position:
+    0 0,
+    1.75rem 0;
+}
+
+.article-body .tip p {
+  margin: 0;
+
+  line-height: 2.5rem;
+}
+
 .app-header :focus-visible {
   outline-color: var(--color-surface);
 }
@@ -268,4 +342,31 @@ mark.match {
     -12px 12px 9.8px rgb(255 179 71 / 70%),
     21px -18.1px 7.3px #fff,
     -18.1px -27.3px 30px #fff;
+}
+
+.article-body .parolachiave,
+.article-body dfn {
+  padding-inline: 0.15em;
+
+  background:
+    linear-gradient(
+      to top,
+      var(--color-accent-pink) 1%,
+      transparent 99%
+    );
+
+  color: inherit;
+  font-style: normal;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .article-body .tip {
+    padding-inline:
+      3rem 1rem;
+
+    background-position:
+      0 0,
+      1.25rem 0;
+  }
 }
