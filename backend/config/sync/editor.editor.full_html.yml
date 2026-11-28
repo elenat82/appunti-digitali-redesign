@@ -41,44 +41,38 @@ settings:
           label: 'Testo semplice'
           language: plaintext
         -
-          label: C
-          language: c
+          label: HTML
+          language: html
         -
-          label: 'C#'
-          language: cs
-        -
-          label: C++
-          language: cpp
+          label: XML
+          language: xml
         -
           label: CSS
           language: css
         -
-          label: Diff
-          language: diff
-        -
-          label: HTML
-          language: html
-        -
-          label: Java
-          language: java
-        -
           label: JavaScript
           language: javascript
-        -
-          label: PHP
-          language: php
-        -
-          label: Python
-          language: python
-        -
-          label: Ruby
-          language: ruby
         -
           label: TypeScript
           language: typescript
         -
-          label: XML
-          language: xml
+          label: PHP
+          language: php
+        -
+          label: Twig
+          language: twig
+        -
+          label: YAML
+          language: yaml
+        -
+          label: JSON
+          language: json
+        -
+          label: SQL
+          language: sql
+        -
+          label: Bash
+          language: bash
     ckeditor5_heading:
       enabled_headings:
         - heading2
