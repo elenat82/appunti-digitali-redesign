@@ -52,7 +52,10 @@
                 "web-root": "web/"
             },
             "file-mapping": {
-                "[web-root]/robots.txt": false
+                "[web-root]/robots.txt": false,
+                "[web-root]/.htaccess": {
+                    "append": "assets/htaccess-additions.txt"
+                }
             }
         },
         "installer-paths": {

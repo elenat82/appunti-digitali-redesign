@@ -206,3 +206,8 @@ AddType image/webp .webp
   # Disable Proxy header, since it's an attack vector.
   RequestHeader unset Proxy
 </IfModule>
+
+# Disable web-based Drupal installation.
+<Files "install.php">
+  Require all denied
+</Files>

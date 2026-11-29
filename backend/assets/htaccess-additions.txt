@@ -1,0 +1,4 @@
+# Disable web-based Drupal installation.
+<Files "install.php">
+  Require all denied
+</Files>
