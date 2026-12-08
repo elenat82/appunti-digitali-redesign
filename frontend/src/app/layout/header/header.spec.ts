@@ -3,10 +3,19 @@ import {
   TestBed
 } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 
 import { SearchService } from '../../features/search/services/search.service';
 import { Header } from './header';
+import {
+  ProfileRepositoryService,
+  ProfileState
+} from '../../core/data-access/profile-repository.service';
+import {
+  AboutMeDialog
+} from '../../features/profile/about-me-dialog/about-me-dialog';
 
 @Component({
   template: ''
@@ -34,9 +43,24 @@ describe('Header', () => {
     })
   };
 
+  const profileState$ =
+    new BehaviorSubject<ProfileState>({
+      status: 'loading',
+      profile: null
+    });
+
+  const profileRepositoryMock = {
+    state$: profileState$.asObservable(),
+    retry: vi.fn()
+  };
+
   beforeEach(async () => {
     queryState.set('');
     resultsOpenState.set(false);
+    profileState$.next({
+      status: 'loading',
+      profile: null
+    });
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -51,6 +75,10 @@ describe('Header', () => {
         {
           provide: SearchService,
           useValue: searchMock
+        },
+        {
+          provide: ProfileRepositoryService,
+          useValue: profileRepositoryMock
         }
       ]
     }).compileComponents();
@@ -200,4 +228,64 @@ describe('Header', () => {
       searchInput
     );
   });
+
+  it('mostra il pulsante About me associato alla modale del profilo', () => {
+    const element: HTMLElement =
+      fixture.nativeElement;
+
+    const button =
+      element.querySelector<HTMLButtonElement>(
+        '.about-me-button'
+      );
+
+    const dialog =
+      element.querySelector<HTMLDialogElement>(
+        '#about-me-dialog'
+      );
+
+    expect(button).toBeTruthy();
+
+    expect(button?.textContent?.trim())
+      .toBe('About me');
+
+    expect(button?.getAttribute('type'))
+      .toBe('button');
+
+    expect(button?.getAttribute('aria-haspopup'))
+      .toBe('dialog');
+
+    expect(button?.getAttribute('aria-controls'))
+      .toBe(dialog?.id);
+
+    expect(dialog).toBeTruthy();
+
+    expect(dialog?.open).toBe(false);
+  });
+
+  it('apre la modale About me quando viene premuto il pulsante', () => {
+    const element: HTMLElement =
+      fixture.nativeElement;
+
+    const button =
+      element.querySelector<HTMLButtonElement>(
+        '.about-me-button'
+      )!;
+
+    const dialog =
+      fixture.debugElement.query(
+        By.directive(AboutMeDialog)
+      ).componentInstance as AboutMeDialog;
+
+    const openSpy = vi.spyOn(dialog, 'open')
+      .mockImplementation(() => undefined);
+
+    button.click();
+
+    expect(openSpy)
+      .toHaveBeenCalledOnce();
+
+    expect(openSpy)
+      .toHaveBeenCalledWith(button);
+  });
+
 });

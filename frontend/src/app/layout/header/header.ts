@@ -19,12 +19,14 @@ import {
 import {
   SearchService
 } from '../../features/search/services/search.service';
+import { AboutMeDialog } from '../../features/profile/about-me-dialog/about-me-dialog';
 
 @Component({
   selector: 'app-header',
   imports: [
     RouterLink,
-    SearchBar
+    SearchBar,
+    AboutMeDialog
   ],
   templateUrl: './header.html',
   styleUrl: './header.scss',

@@ -6,15 +6,11 @@ import {
 import {
   toSignal
 } from '@angular/core/rxjs-interop';
-import {
-  catchError,
-  map,
-  of
-} from 'rxjs';
+import { map } from 'rxjs';
 
 import {
-  ProfileService
-} from '../../core/data-access/profile.service';
+  ProfileRepositoryService
+} from '../../core/data-access/profile-repository.service';
 import {
   EmailActions
 } from '../../shared/components/email-actions/email-actions';
@@ -33,16 +29,12 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Footer {
-  private readonly profileService =
-    inject(ProfileService);
+  private readonly profileRepository =
+    inject(ProfileRepositoryService);
 
   protected readonly email = toSignal(
-    this.profileService.getProfile().pipe(
-      map(
-        (profile) =>
-          profile?.email ?? null
-      ),
-      catchError(() => of(null))
+    this.profileRepository.state$.pipe(
+      map(state => state.profile?.email ?? null)
     ),
     {
       initialValue: null

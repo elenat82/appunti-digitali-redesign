@@ -1,88 +1,9 @@
+<h1 class="visually-hidden">
+  Appunti Digitali
+</h1>
 <p class="visually-hidden home-accessibility-status" aria-live="polite" aria-atomic="true">
   {{ accessibilityStatus() }}
 </p>
-<section class="home-section home-contact" aria-label="Profilo e contatti"
-  [attr.aria-busy]="profileState().status === 'loading' ? 'true' : 'false'">
-  @switch (profileState().status) {
-  @case ('loading') {
-  <app-loading-indicator />
-  }
-
-  @case ('not-found') {
-  <p>Profilo non disponibile.</p>
-  }
-
-  @case ('error') {
-  <div class="home-profile-error">
-    <p role="status">
-      Impossibile caricare i contatti.
-    </p>
-
-    <button type="button" class="home-section-retry" (click)="retryProfile()">
-      <i class="icon-app-retry"></i> Riprova
-      <span class="visually-hidden">
-        il caricamento del profilo
-      </span>
-    </button>
-  </div>
-  }
-
-  @case ('ready') {
-  @if (profileState().profile; as profile) {
-  <div class="profile-identity">
-    <img class="profile-picture" [src]="profile.pictureUrl" [alt]="profile.fullName">
-
-    <div>
-      <h1 id="profile-name">
-        {{ profile.fullName }}
-      </h1>
-
-      <p class="profile-role">
-        {{ profile.professionalRole }}
-      </p>
-    </div>
-  </div>
-
-  <div class="profile-content">
-    <div class="profile-presentation" [innerHTML]="profile.presentation"></div>
-
-    <div class="profile-links">
-      <div class="profile-links-column">
-        <app-email-actions [email]="profile.email" />
-
-        <a [href]="'tel:' + profile.phone" title="Chiama">
-          <i class="icon-app-phone" aria-hidden="true"></i> {{ profile.phone }}
-        </a>
-      </div>
-
-      <div class="profile-links-column">
-        <a [href]="profile.linkedin" target="_blank" rel="noopener noreferrer">
-          <i class="icon-app-linkedin" aria-hidden="true"></i> LinkedIn
-          <span class="visually-hidden">
-            (si apre in una nuova scheda)
-          </span>
-        </a>
-
-        <a [href]="profile.github" target="_blank" rel="noopener noreferrer">
-          <i class="icon-app-github" aria-hidden="true"></i> GitHub
-          <span class="visually-hidden">
-            (si apre in una nuova scheda)
-          </span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <a class="profile-cv" [href]="profile.cvUrl" target="_blank" rel="noopener noreferrer">
-    Scarica CV
-    <span class="visually-hidden">
-      (si apre in una nuova scheda)
-    </span>
-  </a>
-  }
-  }
-  }
-</section>
 <div class="external-resources-container">
   <!-- ------------------ SEZIONE NOTIZIE --------------------------- -->
   <section class="home-section home-news" aria-labelledby="news-title" [attr.aria-busy]="
@@ -158,23 +79,24 @@
 
             <div class="news-meta">
               <span class="news-source">
-                <em>Fonte:</em>
+                <span class="visually-hidden">Fonte:</span>
                 {{ item.source }}
               </span>
 
               @if (item.author) {
-              <span>
-                <em>Autore:</em>
-                {{ item.author }}
+              <span class="news-author">
+                <span aria-hidden="true">·</span>
+                di {{ item.author }}
               </span>
               }
 
-              <span>
-                <em>Data:</em>
-                {{
-                item.date * 1000
-                | date:'dd/MM/yyyy'
-                }}
+              <span class="news-date">
+                <span aria-hidden="true">·</span>
+                <span class="visually-hidden">Data:</span>
+
+                <time [attr.datetime]="item.date * 1000 | date:'yyyy-MM-dd'">
+                  {{ item.date * 1000 | date:'dd/MM/yyyy' }}
+                </time>
               </span>
             </div>
           </a>
@@ -317,23 +239,19 @@
       }
 
       @case ('error') {
-  <p role="status" class="error-external-resource">
-    Impossibile caricare i repository GitHub starred.
-  </p>
+      <p role="status" class="error-external-resource">
+        Impossibile caricare i repository GitHub starred.
+      </p>
 
-  <button
-    type="button"
-    class="home-section-retry"
-    (click)="retryGitHubStarred()"
-  >
-    <i class="icon-app-retry" aria-hidden="true"></i>
-    Riprova
+      <button type="button" class="home-section-retry" (click)="retryGitHubStarred()">
+        <i class="icon-app-retry" aria-hidden="true"></i>
+        Riprova
 
-    <span class="visually-hidden">
-      il caricamento dei repository GitHub starred
-    </span>
-  </button>
-}
+        <span class="visually-hidden">
+          il caricamento dei repository GitHub starred
+        </span>
+      </button>
+      }
 
       @case ('ready') {
       <ul class="github-list">
@@ -351,12 +269,11 @@
               (si apre in una nuova scheda)
             </span>
 
+            @if (repository.description) {
             <div class="repository-meta">
-              <span>
-                <em>Descrizione:</em>
-                {{ repository.description }}
-              </span>
+              {{ repository.description }}
             </div>
+            }
 
             <ul class="github-topics">
               @for (
@@ -418,23 +335,19 @@
       }
 
       @case ('error') {
-  <p role="status" class="error-external-resource">
-    Impossibile caricare le risorse salvate.
-  </p>
+      <p role="status" class="error-external-resource">
+        Impossibile caricare le risorse salvate.
+      </p>
 
-  <button
-    type="button"
-    class="home-section-retry"
-    (click)="retrySavedResources()"
-  >
-    <i class="icon-app-retry" aria-hidden="true"></i>
-    Riprova
+      <button type="button" class="home-section-retry" (click)="retrySavedResources()">
+        <i class="icon-app-retry" aria-hidden="true"></i>
+        Riprova
 
-    <span class="visually-hidden">
-      il caricamento delle risorse salvate
-    </span>
-  </button>
-}
+        <span class="visually-hidden">
+          il caricamento delle risorse salvate
+        </span>
+      </button>
+      }
 
       @case ('ready') {
       <ul class="saved-resources-list">

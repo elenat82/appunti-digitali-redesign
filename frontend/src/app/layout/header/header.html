@@ -10,7 +10,13 @@
   !search.isResultsOpen()
   ) {
   <button type="button" class="return-to-results" (click)="openResults()">
-    <i class="icon-app-back-to-results" aria-hidden="true"></i> {{ resultsButtonLabel() }}
-  </button>
+    <i class="icon-app-back-to-results" aria-hidden="true"></i> {{ resultsButtonLabel() }}</button>
   }
+
+  <button #aboutMeButton type="button" class="about-me-button" aria-haspopup="dialog" aria-controls="about-me-dialog"
+    (click)="aboutMeDialog.open(aboutMeButton)">
+    About me
+  </button>
 </header>
+
+<app-about-me-dialog #aboutMeDialog />

@@ -9,8 +9,9 @@ import {
   Profile
 } from '../../core/models/profile.model';
 import {
-  ProfileService
-} from '../../core/data-access/profile.service';
+  ProfileRepositoryService,
+  ProfileState
+} from '../../core/data-access/profile-repository.service';
 import {
   EmailActions
 } from '../../shared/components/email-actions/email-actions';
@@ -18,13 +19,7 @@ import { Footer } from './footer';
 
 describe('Footer', () => {
   let fixture: ComponentFixture<Footer>;
-  let profile$: Subject<Profile | null>;
-
-  const profileServiceMock = {
-    getProfile: vi.fn(
-      () => profile$.asObservable()
-    )
-  };
+  let profileState$: Subject<ProfileState>;
 
   const mockProfile: Profile = {
     email: 'elena@example.com',
@@ -40,7 +35,7 @@ describe('Footer', () => {
   };
 
   beforeEach(async () => {
-    profile$ = new Subject<Profile | null>();
+    profileState$ = new Subject<ProfileState>();
 
     vi.clearAllMocks();
 
@@ -48,8 +43,10 @@ describe('Footer', () => {
       imports: [Footer],
       providers: [
         {
-          provide: ProfileService,
-          useValue: profileServiceMock
+          provide: ProfileRepositoryService,
+          useValue: {
+            state$: profileState$.asObservable()
+          }
         }
       ]
     }).compileComponents();
@@ -92,7 +89,10 @@ describe('Footer', () => {
   });
 
   it('shows email actions when the profile is available', () => {
-    profile$.next(mockProfile);
+    profileState$.next({
+      status: 'ready',
+      profile: mockProfile
+    });
     fixture.detectChanges();
 
     const emailActionsDebugElement =
@@ -117,7 +117,10 @@ describe('Footer', () => {
   });
 
   it('does not show email actions when the profile is missing', () => {
-    profile$.next(null);
+    profileState$.next({
+      status: 'not-found',
+      profile: null
+    });
     fixture.detectChanges();
 
     expect(
@@ -132,9 +135,10 @@ describe('Footer', () => {
   });
 
   it('does not show email actions when the profile cannot be loaded', () => {
-    profile$.error(
-      new Error('Profile unavailable')
-    );
+    profileState$.next({
+      status: 'error',
+      profile: null
+    });
 
     fixture.detectChanges();
 
@@ -147,5 +151,35 @@ describe('Footer', () => {
     expect(
       fixture.nativeElement.textContent
     ).not.toContain('by');
+  });
+
+  it('aggiorna l’indirizzo email quando il repository emette un nuovo profilo', () => {
+    profileState$.next({
+      status: 'ready',
+      profile: mockProfile
+    });
+
+    fixture.detectChanges();
+
+    const updatedProfile: Profile = {
+      ...mockProfile,
+      email: 'updated@example.com'
+    };
+
+    profileState$.next({
+      status: 'ready',
+      profile: updatedProfile
+    });
+
+    fixture.detectChanges();
+
+    const emailActions =
+      fixture.debugElement.query(
+        By.directive(EmailActions)
+      ).componentInstance as EmailActions;
+
+    expect(emailActions.email()).toBe(
+      updatedProfile.email
+    );
   });
 });

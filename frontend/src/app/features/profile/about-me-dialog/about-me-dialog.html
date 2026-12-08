@@ -1,0 +1,118 @@
+<dialog #dialog id="about-me-dialog" class="about-me-dialog" aria-labelledby="about-me-title" (close)="onClose()">
+
+  <header class="dialog-header">
+    <h2 id="about-me-title">
+      About me
+    </h2>
+
+    <button type="button" class="dialog-close" aria-label="Chiudi About me" autofocus (click)="close()">
+      &times;
+    </button>
+  </header>
+
+  <p class="visually-hidden" aria-live="polite" aria-atomic="true">
+    {{ accessibilityStatus() }}
+  </p>
+
+  @if (isOpen()) {
+  <section class="profile" aria-label="Profilo e contatti" [attr.aria-busy]="profileState().status === 'loading'">
+
+    @switch (profileState().status) {
+
+    @case ('loading') {
+    <app-loading-indicator />
+    }
+
+    @case ('not-found') {
+    <p role="status">
+      Profilo non disponibile.
+    </p>
+    }
+
+    @case ('error') {
+    <div class="profile-error">
+      <p role="status">
+        Impossibile caricare i contatti.
+      </p>
+
+      <button type="button" class="profile-retry" (click)="retryProfile()">
+
+        <i class="icon-app-retry" aria-hidden="true"></i>
+        Riprova
+
+        <span class="visually-hidden">
+          il caricamento del profilo
+        </span>
+      </button>
+    </div>
+    }
+
+    @case ('ready') {
+    @if (profileState().profile; as profile) {
+
+    <div class="profile-identity">
+      <img class="profile-picture" [src]="profile.pictureUrl" [alt]="profile.fullName">
+
+      <div>
+        <h3 class="profile-name">
+          {{ profile.fullName }}
+        </h3>
+
+        <p class="profile-role">
+          {{ profile.professionalRole }}
+        </p>
+      </div>
+    </div>
+
+    <div class="profile-presentation" [innerHTML]="profile.presentation">
+    </div>
+
+    <div class="profile-links">
+      <div class="profile-links-column">
+
+        <app-email-actions [email]="profile.email" />
+
+        <a [href]="'tel:' + profile.phone" title="Chiama">
+          <i class="icon-app-phone" aria-hidden="true"></i>
+          {{ profile.phone }}
+        </a>
+
+      </div>
+
+      <div class="profile-links-column">
+
+        <a [href]="profile.linkedin" target="_blank" rel="noopener noreferrer">
+          <i class="icon-app-linkedin" aria-hidden="true"></i>
+          LinkedIn
+
+          <span class="visually-hidden">
+            (si apre in una nuova scheda)
+          </span>
+        </a>
+
+        <a [href]="profile.github" target="_blank" rel="noopener noreferrer">
+          <i class="icon-app-github" aria-hidden="true"></i>
+          GitHub
+
+          <span class="visually-hidden">
+            (si apre in una nuova scheda)
+          </span>
+        </a>
+
+      </div>
+    </div>
+
+    <a class="profile-cv" [href]="profile.cvUrl" target="_blank" rel="noopener noreferrer">
+
+      Scarica CV
+
+      <span class="visually-hidden">
+        (si apre in una nuova scheda)
+      </span>
+    </a>
+    }
+    }
+    }
+  </section>
+  }
+</dialog>

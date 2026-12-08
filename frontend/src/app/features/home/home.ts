@@ -18,8 +18,6 @@ import { DatePipe } from '@angular/common';
 
 import { Meta, Title } from '@angular/platform-browser';
 
-import { Profile } from '../../core/models/profile.model';
-import { ProfileService } from '../../core/data-access/profile.service';
 import { StackOverflowQuestion } from '../../core/models/stack-overflow-question.model';
 import { StackOverflowService } from './services/stack-overflow.service';
 import { GitHubRepository } from '../../core/models/github-repository.model';
@@ -34,16 +32,6 @@ import {
 import {
   LoadingIndicator
 } from '../../shared/components/loading-indicator/loading-indicator';
-import { EmailActions } from '../../shared/components/email-actions/email-actions';
-
-interface HomeProfileState {
-  /**
-   * 'not-found' indica che la richiesta è andata a buon fine, ma non esiste un profilo pubblico disponibile.
-   * 'error' indica invece che la richiesta non è stata completata correttamente, ad esempio per un errore HTTP o del backend.
-   */
-  status: 'loading' | 'ready' | 'not-found' | 'error';
-  profile: Profile | null;
-}
 
 interface StackOverflowState {
   status: 'loading' | 'ready' | 'empty' | 'error';
@@ -84,13 +72,12 @@ const HOME_DESCRIPTION =
  */
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, LoadingIndicator, EmailActions],
+  imports: [DatePipe, LoadingIndicator],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Home {
-  private readonly profileService = inject(ProfileService);
   private readonly stackOverflowService = inject(StackOverflowService);
   private readonly githubService = inject(GitHubService);
   private readonly newsService = inject(NewsService);
@@ -104,7 +91,6 @@ export class Home {
   private readonly newsRetry$ = new Subject<void>();
   private readonly stackOverflowRetry$ = new Subject<void>();
   private readonly gitHubRetry$ = new Subject<void>();
-  private readonly profileRetry$ = new Subject<void>();
 
   readonly accessibilityStatus = signal('');
 
@@ -142,49 +128,6 @@ export class Home {
       path: '/'
     });
   }
-
-  /**
-   * Stato del profilo pubblico mostrato nella home.
-   */
-  readonly profileState = toSignal(
-    this.profileRetry$.pipe(
-      startWith(undefined),
-      switchMap(() =>
-        this.profileService
-          .getProfile()
-          .pipe(
-            delay(LOADING_COMPLETION_DELAY_MS),
-            map((profile): HomeProfileState =>
-              profile
-                ? {
-                  status: 'ready',
-                  profile
-                }
-                : {
-                  status: 'not-found',
-                  profile: null
-                }
-            ),
-            catchError(() =>
-              of<HomeProfileState>({
-                status: 'error',
-                profile: null
-              })
-            ),
-            startWith<HomeProfileState>({
-              status: 'loading',
-              profile: null
-            })
-          )
-      )
-    ),
-    {
-      initialValue: {
-        status: 'loading',
-        profile: null
-      } satisfies HomeProfileState
-    }
-  );
 
   readonly newsState = toSignal(
     this.newsRetry$.pipe(
@@ -384,16 +327,6 @@ export class Home {
       'Ricaricamento dei repository GitHub starred...'
     );
     this.gitHubRetry$.next();
-  }
-
-  /**
- * Ripete il caricamento del profilo pubblico.
- */
-  retryProfile(): void {
-    this.accessibilityStatus.set(
-      'Ricaricamento del profilo...'
-    );
-    this.profileRetry$.next();
   }
 
 }

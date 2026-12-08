@@ -57,6 +57,29 @@ app-search-bar {
   }
 }
 
+.about-me-button {
+  flex: 0 0 auto;
+
+  margin-left: auto;
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+
+  color: var(--color-accent-pink);
+
+  font-family: var(--font-decorative);
+  font-size: 0.9rem;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-pink);
+    outline-offset: 0.2rem;
+  }
+}
+
 @media (max-width: 870px) {
   .app-header {
     padding-left: 5rem;
@@ -78,7 +101,12 @@ app-search-bar {
   }
 
   app-search-bar {
+    order: 1;
     flex: 0 0 100%;
     max-width: none;
+  }
+
+  .return-to-results {
+    order: 2;
   }
 }

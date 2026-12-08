@@ -3,14 +3,17 @@ import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 
 import { Area } from '../models/area.model';
 import { Article } from '../models/article.model';
+import { Profile } from '../models/profile.model';
 
 const DATABASE_NAME = 'appunti-digitali';
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 const AREAS_STORE = 'areas';
 const ARTICLES_STORE = 'articles';
+const PROFILE_STORE = 'profile';
 
 const AREAS_KEY = 'areas';
+const PROFILE_KEY = 'profile';
 
 /**
  * Gestisce la persistenza locale delle aree e degli articoli tramite IndexedDB.
@@ -98,6 +101,52 @@ export class ContentCacheService {
   }
 
   /**
+ * Recupera il profilo pubblico memorizzato nella cache locale.
+ */
+  async getProfile(): Promise<Profile | null> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return null;
+    }
+
+    const database = await this.openDatabase();
+
+    try {
+      return await this.read<Profile>(
+        database,
+        PROFILE_STORE,
+        PROFILE_KEY
+      );
+    }
+    finally {
+      database.close();
+    }
+  }
+
+  /**
+   * Salva il profilo pubblico nella cache locale.
+   * Un valore null sostituisce un eventuale profilo precedentemente memorizzato.
+   */
+  async setProfile(profile: Profile | null): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    const database = await this.openDatabase();
+
+    try {
+      await this.write(
+        database,
+        PROFILE_STORE,
+        profile,
+        PROFILE_KEY
+      );
+    }
+    finally {
+      database.close();
+    }
+  }
+
+  /**
    * Apre il database IndexedDB e crea gli object store necessari quando viene inizializzato o aggiornato lo schema.
    */
   private openDatabase(): Promise<IDBDatabase> {
@@ -120,6 +169,10 @@ export class ContentCacheService {
           request.transaction
             ?.objectStore(ARTICLES_STORE)
             .clear();
+        }
+
+        if (!database.objectStoreNames.contains(PROFILE_STORE)) {
+          database.createObjectStore(PROFILE_STORE);
         }
       };
 

@@ -1,11 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { vi } from 'vitest';
 import { signal, PLATFORM_ID } from '@angular/core';
 
 import { App } from './app';
 import { ContentRepositoryService } from './core/data-access/content-repository.service';
 import { SearchService } from './features/search/services/search.service';
+import {
+  ProfileRepositoryService,
+  ProfileState
+} from './core/data-access/profile-repository.service';
 import { provideRouter } from '@angular/router';
 
 describe('App', () => {
@@ -50,9 +54,25 @@ describe('App', () => {
 
     updateArticles: vi.fn()
   };
+
+  const profileState$ =
+    new BehaviorSubject<ProfileState>({
+      status: 'loading',
+      profile: null
+    });
+
+  const profileRepositoryMock = {
+    state$: profileState$.asObservable(),
+    retry: vi.fn()
+  };
+
   beforeEach(async () => {
     queryState.set('');
     resultsOpenState.set(false);
+    profileState$.next({
+      status: 'loading',
+      profile: null
+    });
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -67,6 +87,10 @@ describe('App', () => {
           provide: SearchService,
           useValue: searchMock
         },
+        {
+          provide: ProfileRepositoryService,
+          useValue: profileRepositoryMock
+        }
       ]
     }).compileComponents();
   });
