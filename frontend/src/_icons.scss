@@ -97,4 +97,14 @@
   color: #DD0031;
 }
 
+.icon-app-link::before {
+  content: '\f416';
+}
 
+.icon-app-close::before {
+  content: '\f44f';
+}
+
+.icon-app-envelope::before {
+  content: '\f3bb';
+}

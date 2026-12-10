@@ -15,7 +15,7 @@
   @if (isEmailActionsOpen()) {
   <div #actionsPanel [id]="actionsId" class="profile-email-actions">
     <a class="profile-email-action" [href]="'mailto:' + email()" (click)="scheduleEmailActionsClose()">
-      <i class="icon-app-mail" aria-hidden="true"></i> Scrivi email
+      <i class="icon-app-envelope" aria-hidden="true"></i> Scrivi email
     </a>
 
     <button type="button" class="profile-email-action" (click)="copyEmail()">

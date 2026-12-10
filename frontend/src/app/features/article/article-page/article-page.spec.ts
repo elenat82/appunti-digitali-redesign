@@ -925,21 +925,23 @@ describe('ArticlePage', () => {
         '.article-body a[href="https://agilemanifesto.org"]'
       );
 
-    expect(
-      link?.querySelector(
-        '.external-link-fallback-icon'
-      )
-    ).toBeTruthy();
-
-    expect(
-      link?.textContent
-    ).toContain(
-      'Agile Manifesto'
+    const fallback = link?.querySelector(
+      '.external-link-fallback-icon.icon-app-link'
     );
 
+    expect(fallback).toBeTruthy();
+
     expect(
-      link?.textContent
-    ).not.toContain('↗');
+      fallback?.getAttribute('aria-hidden')
+    ).toBe('true');
+
+    expect(
+      fallback?.textContent
+    ).toBe('');
+
+    expect(
+      link?.textContent?.trim()
+    ).toBe('Agile Manifesto');
   });
 
 });

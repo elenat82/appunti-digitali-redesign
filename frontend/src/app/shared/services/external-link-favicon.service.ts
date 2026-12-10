@@ -30,7 +30,7 @@ export class ExternalLinkFaviconService {
 
     return (
       EXTERNAL_LINK_FAVICONS[
-        hostname
+      hostname
       ] ??
       null
     );
@@ -50,7 +50,7 @@ export class ExternalLinkFaviconService {
     for (const link of links) {
       if (
         link.dataset[
-          'externalLinkEnhanced'
+        'externalLinkEnhanced'
         ] === 'true'
       ) {
         continue;
@@ -74,7 +74,7 @@ export class ExternalLinkFaviconService {
 
       const faviconUrl =
         EXTERNAL_LINK_FAVICONS[
-          hostname
+        hostname
         ] ??
         null;
 
@@ -102,7 +102,8 @@ export class ExternalLinkFaviconService {
             .createElement('span');
 
         fallback.classList.add(
-          'external-link-fallback-icon'
+          'external-link-fallback-icon',
+          'icon-app-link'
         );
 
         fallback.setAttribute(
@@ -160,7 +161,7 @@ export class ExternalLinkFaviconService {
       if (
         hostname === baseSiteHostname ||
         hostname ===
-          `www.${baseSiteHostname}` ||
+        `www.${baseSiteHostname}` ||
         hostname.endsWith(
           `.${baseSiteHostname}`
         )

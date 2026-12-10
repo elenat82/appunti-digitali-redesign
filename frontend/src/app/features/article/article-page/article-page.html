@@ -33,9 +33,7 @@
           ) {
           <img class="external-link-favicon" [src]="faviconUrl" alt="" width="16" height="16">
           } @else {
-          <span class="external-link-fallback-icon" aria-hidden="true">
-            ↗
-          </span>
+          <span class="external-link-fallback-icon icon-app-link" aria-hidden="true"></span>
           }
 
           {{ link.title || link.url }}
