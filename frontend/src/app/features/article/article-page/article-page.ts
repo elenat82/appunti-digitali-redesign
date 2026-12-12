@@ -80,6 +80,8 @@ export class ArticlePage {
     }
   );
 
+  private lastRenderedArticleId: number | null = null;
+
   constructor() {
 
     effect(() => {
@@ -136,6 +138,10 @@ export class ArticlePage {
         if (!article) {
           return;
         }
+
+        const articleChanged = this.lastRenderedArticleId !== article.id;
+
+        this.lastRenderedArticleId = article.id;
 
         const body =
           this.host.nativeElement
@@ -194,6 +200,11 @@ export class ArticlePage {
           Number.isNaN(end)
         ) {
           this.clearSearchHighlights();
+
+          if (articleChanged) {
+            this.scrollToTop();
+          }
+
           return;
         }
 
@@ -347,6 +358,21 @@ export class ArticlePage {
           once: true
         }
       );
+    }
+  }
+
+  /**
+ * Riporta il contenitore principale all'inizio quando viene aperto un nuovo articolo
+ * senza un'occorrenza di ricerca selezionata.
+ */
+  private scrollToTop(): void {
+    const scrollContainer =
+      this.host.nativeElement.closest<HTMLElement>(
+        '.app-main'
+      );
+
+    if (scrollContainer) {
+      scrollContainer.scrollTop = 0;
     }
   }
 

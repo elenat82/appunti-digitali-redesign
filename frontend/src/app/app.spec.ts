@@ -275,4 +275,164 @@ describe('App', () => {
     ).not.toHaveBeenCalled();
   });
 
+  it('mostra Torna su soltanto dopo 400 pixel di scroll', () => {
+    const fixture = TestBed.createComponent(App);
+
+    fixture.detectChanges();
+
+    const element =
+      fixture.nativeElement as HTMLElement;
+
+    const main =
+      element.querySelector<HTMLElement>(
+        '.app-main'
+      )!;
+
+    expect(
+      element.querySelector('.scroll-to-top')
+    ).toBeNull();
+
+    main.scrollTop = 399;
+    main.dispatchEvent(new Event('scroll'));
+
+    fixture.detectChanges();
+
+    expect(
+      element.querySelector('.scroll-to-top')
+    ).toBeNull();
+
+    main.scrollTop = 400;
+    main.dispatchEvent(new Event('scroll'));
+
+    fixture.detectChanges();
+
+    expect(
+      element.querySelector('.scroll-to-top')
+    ).toBeTruthy();
+
+    main.scrollTop = 0;
+    main.dispatchEvent(new Event('scroll'));
+
+    fixture.detectChanges();
+
+    expect(
+      element.querySelector('.scroll-to-top')
+    ).toBeNull();
+  });
+
+  it('nasconde Torna su quando i risultati della ricerca sono aperti', () => {
+    const fixture = TestBed.createComponent(App);
+
+    fixture.detectChanges();
+
+    const element =
+      fixture.nativeElement as HTMLElement;
+
+    const main =
+      element.querySelector<HTMLElement>(
+        '.app-main'
+      )!;
+
+    main.scrollTop = 500;
+    main.dispatchEvent(new Event('scroll'));
+
+    fixture.detectChanges();
+
+    expect(
+      element.querySelector('.scroll-to-top')
+    ).toBeTruthy();
+
+    resultsOpenState.set(true);
+
+    fixture.detectChanges();
+
+    expect(
+      element.querySelector('.scroll-to-top')
+    ).toBeNull();
+
+    resultsOpenState.set(false);
+
+    fixture.detectChanges();
+
+    expect(
+      element.querySelector('.scroll-to-top')
+    ).toBeTruthy();
+  });
+
+  it.each([
+    { reducedMotion: false, behavior: 'smooth' },
+    { reducedMotion: true, behavior: 'instant' }
+  ])(
+    'esegue Torna su con behavior $behavior',
+    ({ reducedMotion, behavior }) => {
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches:
+            query === '(prefers-reduced-motion: reduce)'
+              ? reducedMotion
+              : false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn()
+        }))
+      );
+
+      try {
+        const fixture =
+          TestBed.createComponent(App);
+
+        fixture.detectChanges();
+
+        const element =
+          fixture.nativeElement as HTMLElement;
+
+        const main =
+          element.querySelector<HTMLElement>(
+            '.app-main'
+          )!;
+
+        const scrollToMock = vi.fn();
+
+        Object.defineProperty(
+          main,
+          'scrollTo',
+          {
+            configurable: true,
+            value: scrollToMock
+          }
+        );
+
+        const focusSpy =
+          vi.spyOn(main, 'focus');
+
+        main.scrollTop = 500;
+        main.dispatchEvent(new Event('scroll'));
+
+        fixture.detectChanges();
+
+        const button =
+          element.querySelector<HTMLButtonElement>(
+            '.scroll-to-top'
+          )!;
+
+        button.click();
+
+        expect(scrollToMock)
+          .toHaveBeenCalledWith({
+            top: 0,
+            behavior
+          });
+
+        expect(focusSpy)
+          .toHaveBeenCalledWith({
+            preventScroll: true
+          });
+      }
+      finally {
+        vi.unstubAllGlobals();
+      }
+    }
+  );
+
 });

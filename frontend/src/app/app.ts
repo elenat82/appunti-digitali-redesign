@@ -1,7 +1,7 @@
 import {
   isPlatformBrowser
 } from '@angular/common';
-import { Component, computed, effect, inject, PLATFORM_ID } from '@angular/core';
+import { Component, computed, effect, inject, PLATFORM_ID, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   catchError,
@@ -155,5 +155,47 @@ export class App {
 
     this.search.updateArticles(this.articles());
   });
+
+  private readonly scrollToTopThreshold = 400;
+
+  protected readonly showScrollToTop =
+    signal(false);
+
+  /**
+ * Aggiorna la visibilità del pulsante Torna su in base alla posizione del contenuto principale.
+ */
+  protected onMainScroll(
+    container: HTMLElement
+  ): void {
+    this.showScrollToTop.set(
+      container.scrollTop >=
+      this.scrollToTopThreshold
+    );
+  }
+
+  /**
+   * Riporta il contenuto principale all'inizio, rispettando le preferenze di movimento
+   * dell'utente.
+   */
+  protected scrollToTop(
+    container: HTMLElement
+  ): void {
+    const prefersReducedMotion =
+      container.ownerDocument.defaultView
+        ?.matchMedia?.(
+          '(prefers-reduced-motion: reduce)'
+        ).matches ?? true;
+
+    container.focus({
+      preventScroll: true
+    });
+
+    container.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion
+        ? 'instant'
+        : 'smooth'
+    });
+  }
 
 }

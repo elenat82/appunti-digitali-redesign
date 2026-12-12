@@ -45,6 +45,42 @@
   container-type: inline-size;
 }
 
+.scroll-to-top {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1rem;
+  z-index: 2;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+
+  background-color: var(--color-accent-green);
+
+  color: var(--color-surface);
+
+  border: 0;
+  border-radius: 0.25rem;
+
+  font: inherit;
+
+  cursor: pointer;
+}
+
+.scroll-to-top:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.scroll-to-top span {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
 .search-overlay {
   position: absolute;
   inset: 0;

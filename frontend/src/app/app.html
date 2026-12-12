@@ -9,9 +9,17 @@
     <app-header />
 
     <div class="app-layout">
-      <main id="main-content" tabindex="-1" class="app-main" [attr.inert]="isSearchResultsOpen() ? '' : null">
+      <main #mainContent id="main-content" tabindex="-1" class="app-main"
+        [attr.inert]="isSearchResultsOpen() ? '' : null" (scroll)="onMainScroll(mainContent)">
         <router-outlet />
       </main>
+
+      @if (showScrollToTop() && !isSearchResultsOpen()) {
+      <button type="button" class="scroll-to-top" (click)="scrollToTop(mainContent)">
+        <span aria-hidden="true">↑</span>
+        Torna su
+      </button>
+      }
 
       <app-search-results class="search-overlay" [areas]="areas()" />
     </div>

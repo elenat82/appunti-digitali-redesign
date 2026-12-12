@@ -719,6 +719,10 @@ describe('ArticlePage', () => {
       behavior: 'auto'
     });
 
+    expect(
+      scrollContainer.scrollTop
+    ).toBe(40);
+
     expect(target).toBeTruthy();
 
     expect(
@@ -942,6 +946,105 @@ describe('ArticlePage', () => {
     expect(
       link?.textContent?.trim()
     ).toBe('Agile Manifesto');
+  });
+
+  it('riporta lo scroll all\'inizio soltanto quando cambia articolo senza ricerca', () => {
+    const secondArticle: Article = {
+      ...article,
+      id: 2,
+      title: 'Secondo articolo HTML',
+      path: '/appunti/html/secondo-articolo',
+      body: '<p>Contenuto del secondo articolo.</p>'
+    };
+
+    const articles$ =
+      new ReplaySubject<Article[]>(1);
+
+    contentRepositoryMock
+      .getArticlesByArea
+      .mockReturnValue(
+        articles$.asObservable()
+      );
+
+    articles$.next([
+      article,
+      secondArticle
+    ]);
+
+    const scrollContainer =
+      document.createElement('main');
+
+    scrollContainer.classList.add('app-main');
+    scrollContainer.scrollTop = 500;
+
+    const nativeClosest =
+      Element.prototype.closest;
+
+    vi.spyOn(
+      Element.prototype,
+      'closest'
+    ).mockImplementation(function (
+      this: Element,
+      selectors: string
+    ) {
+      if (selectors === '.app-main') {
+        return scrollContainer;
+      }
+
+      return nativeClosest.call(
+        this,
+        selectors
+      );
+    });
+
+    // Apertura del primo articolo.
+    createComponent();
+
+    expect(
+      scrollContainer.scrollTop
+    ).toBe(0);
+
+    // L'utente scorre il primo articolo.
+    scrollContainer.scrollTop = 800;
+
+    // Navigazione verso il secondo articolo.
+    routeParamMap.next(
+      convertToParamMap({
+        area: 'html',
+        slug: 'secondo-articolo'
+      })
+    );
+
+    fixture.detectChanges();
+
+    expect(
+      scrollContainer.scrollTop
+    ).toBe(0);
+
+    // L'utente scorre il secondo articolo.
+    scrollContainer.scrollTop = 350;
+
+    // Arriva una versione aggiornata
+    // dello stesso articolo.
+    articles$.next([
+      article,
+      {
+        ...secondArticle,
+        body: '<p>Contenuto aggiornato.</p>'
+      }
+    ]);
+
+    fixture.detectChanges();
+
+    expect(
+      scrollContainer.scrollTop
+    ).toBe(350);
+
+    expect(
+      fixture.nativeElement
+        .querySelector('.article-body')
+        ?.textContent
+    ).toContain('Contenuto aggiornato.');
   });
 
 });
