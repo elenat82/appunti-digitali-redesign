@@ -270,7 +270,7 @@ export class ArticlePage {
     switch (source) {
       case 'title':
         return host.querySelector(
-          'article > h1'
+          '.article-main > h1'
         );
 
       case 'body': {
@@ -305,7 +305,7 @@ export class ArticlePage {
 
         const links =
           host.querySelectorAll(
-            'article > section li > a'
+            '.article-resources li > a'
           );
 
         return links[index] ?? null;
@@ -452,8 +452,14 @@ export class ArticlePage {
       return null;
     }
 
+    // Negli Approfondimenti considera soltanto il testo visibile della risorsa.
+    const textRoot =
+      element.querySelector(
+        ':scope > .article-resource-label'
+      ) ?? element;
+
     const walker = document.createTreeWalker(
-      element,
+      textRoot,
       view.NodeFilter.SHOW_TEXT
     );
 

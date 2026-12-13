@@ -36,7 +36,7 @@
           <span class="external-link-fallback-icon icon-app-link" aria-hidden="true"></span>
           }
 
-          {{ link.title || link.url }}
+          <span class="article-resource-label">{{ link.title.trim() ? link.title : link.url }}</span>
 
           <span class="visually-hidden">
             (si apre in una nuova scheda)

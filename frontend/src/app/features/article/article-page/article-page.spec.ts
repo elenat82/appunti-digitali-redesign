@@ -559,181 +559,222 @@ describe('ArticlePage', () => {
     );
   });
 
-  it('sposta il focus sul segmento dell\'occorrenza selezionata', async () => {
-    const searchArticle: Article = {
-      ...article,
-      body: '<p>Drupal utilizza i servizi.</p>'
-    };
+  it.each([
+    {
+      source: 'body',
+      index: 0,
+      segmentType: 'paragraph',
+      match: 'Drupal',
+      startOffset: 0,
+      selector: '.article-body p'
+    },
+    {
+      source: 'title',
+      index: undefined,
+      segmentType: 'title',
+      match: 'HTML',
+      startOffset: 9,
+      selector: '.article-main > h1'
+    },
+    {
+      source: 'external-link',
+      index: 0,
+      segmentType: 'external-link',
+      match: 'MDN',
+      startOffset: 0,
+      selector: '.article-resources li > a'
+    }
+  ] as const)(
+    'esegue scroll e focus per un risultato di tipo $source',
+    async ({
+      source,
+      index,
+      segmentType,
+      match,
+      startOffset,
+      selector
+    }) => {
+      const searchArticle: Article = {
+        ...article,
+        body: '<p>Drupal utilizza i servizi.</p>'
+      };
 
-    contentRepositoryMock
-      .getArticlesByArea
-      .mockReturnValue(
-        of([searchArticle])
-      );
+      contentRepositoryMock
+        .getArticlesByArea
+        .mockReturnValue(
+          of([searchArticle])
+        );
 
-    resultGroupsState.set([
-      {
-        articleId: 1,
-        articleTitle:
-          'Articolo HTML di prova',
-        articlePath:
-          '/appunti/html/articolo-html-di-prova',
-        areaId: 'html',
-        occurrences: [
-          {
-            articleId: 1,
-            segmentId:
-              'article-1-segment-1',
-            startOffset: 0,
-            endOffset: 6,
-            segmentType: 'paragraph',
-            locator: {
-              source: 'body',
-              index: 0
-            },
-            snippet: {
-              beforeMatch: '',
-              match: 'Drupal',
-              afterMatch:
-                ' utilizza i servizi.',
-              isStartTruncated: false,
-              isEndTruncated: false
+      resultGroupsState.set([
+        {
+          articleId: 1,
+          articleTitle:
+            'Articolo HTML di prova',
+          articlePath:
+            '/appunti/html/articolo-html-di-prova',
+          areaId: 'html',
+          occurrences: [
+            {
+              articleId: 1,
+              segmentId: 'article-1-segment-test',
+              startOffset,
+              endOffset: startOffset + match.length,
+              segmentType,
+              locator: {
+                source,
+                index
+              },
+              snippet: {
+                beforeMatch: '',
+                match,
+                afterMatch: '',
+                isStartTruncated: false,
+                isEndTruncated: false
+              }
             }
+          ]
+        }
+      ]);
+
+      const rangeTexts: string[] = [];
+
+      const nativeCreateRange =
+        document.createRange.bind(
+          document
+        );
+
+      vi.spyOn(
+        document,
+        'createRange'
+      ).mockImplementation(() => {
+
+        const range =
+          nativeCreateRange();
+
+        Object.defineProperty(
+          range,
+          'getBoundingClientRect',
+          {
+            configurable: true,
+            value: vi.fn(() => {
+              rangeTexts.push(range.toString());
+
+              return {
+                top: 300,
+                height: 20
+              } as DOMRect;
+            })
           }
-        ]
-      }
-    ]);
+        );
 
-    const nativeCreateRange =
-      document.createRange.bind(
-        document
-      );
+        return range;
+      });
 
-    vi.spyOn(
-      document,
-      'createRange'
-    ).mockImplementation(() => {
-      const range =
-        nativeCreateRange();
+      const scrollContainer =
+        document.createElement('main');
+
+      scrollContainer.classList.add('app-main');
+
+      scrollContainer.scrollTop = 40;
 
       Object.defineProperty(
-        range,
-        'getBoundingClientRect',
+        scrollContainer,
+        'clientHeight',
         {
           configurable: true,
-          value: vi.fn(
-            () => ({
-              top: 300,
-              height: 20
-            } as DOMRect)
-          )
+          value: 400
         }
       );
 
-      return range;
-    });
-
-    const scrollContainer =
-      document.createElement('main');
-
-    scrollContainer.classList.add('app-main');
-
-    scrollContainer.scrollTop = 40;
-
-    Object.defineProperty(
-      scrollContainer,
-      'clientHeight',
-      {
-        configurable: true,
-        value: 400
-      }
-    );
-
-    vi.spyOn(
-      scrollContainer,
-      'getBoundingClientRect'
-    ).mockReturnValue(
-      {
-        top: 100,
-        height: 400
-      } as DOMRect
-    );
-
-    const scrollToMock = vi.fn();
-
-    Object.defineProperty(
-      scrollContainer,
-      'scrollTo',
-      {
-        configurable: true,
-        value: scrollToMock
-      }
-    );
-
-    const nativeClosest =
-      Element.prototype.closest;
-
-    vi.spyOn(
-      Element.prototype,
-      'closest'
-    ).mockImplementation(function (
-      this: Element,
-      selectors: string
-    ) {
-      if (selectors === '.app-main') {
-        return scrollContainer;
-      }
-
-      return nativeClosest.call(
-        this,
-        selectors
-      );
-    });
-
-    createComponent(
-      'html',
-      'articolo-html-di-prova',
-      {
-        source: 'body',
-        index: '0',
-        start: '0',
-        end: '6'
-      }
-    );
-
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const element: HTMLElement =
-      fixture.nativeElement;
-
-    const target =
-      element.querySelector<HTMLElement>(
-        '.article-body p'
+      vi.spyOn(
+        scrollContainer,
+        'getBoundingClientRect'
+      ).mockReturnValue(
+        {
+          top: 100,
+          height: 400
+        } as DOMRect
       );
 
-    expect(
-      scrollToMock
-    ).toHaveBeenCalledWith({
-      top: 50,
-      behavior: 'auto'
+      const scrollToMock = vi.fn();
+
+      Object.defineProperty(
+        scrollContainer,
+        'scrollTo',
+        {
+          configurable: true,
+          value: scrollToMock
+        }
+      );
+
+      const nativeClosest =
+        Element.prototype.closest;
+
+      vi.spyOn(
+        Element.prototype,
+        'closest'
+      ).mockImplementation(function (
+        this: Element,
+        selectors: string
+      ) {
+        if (selectors === '.app-main') {
+          return scrollContainer;
+        }
+
+        return nativeClosest.call(
+          this,
+          selectors
+        );
+      });
+
+      createComponent(
+        'html',
+        'articolo-html-di-prova',
+        {
+          source,
+          ...(index !== undefined
+            ? { index: String(index) }
+            : {}),
+          start: String(startOffset),
+          end: String(startOffset + match.length)
+        }
+      );
+
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const element: HTMLElement =
+        fixture.nativeElement;
+
+      const target =
+        element.querySelector<HTMLElement>(
+          selector
+        );
+
+      expect(scrollToMock)
+        .toHaveBeenCalledWith({
+          top: 50,
+          behavior: 'auto'
+        });
+
+      expect(scrollContainer.scrollTop)
+        .toBe(40);
+
+      expect(rangeTexts).toContain(match);
+
+      expect(target).toBeTruthy();
+
+      expect(document.activeElement)
+        .toBe(target);
+
+      if (source === 'external-link') {
+        expect(target?.hasAttribute('tabindex'))
+          .toBe(false);
+      } else {
+        expect(target?.getAttribute('tabindex'))
+          .toBe('-1');
+      }
     });
-
-    expect(
-      scrollContainer.scrollTop
-    ).toBe(40);
-
-    expect(target).toBeTruthy();
-
-    expect(
-      document.activeElement
-    ).toBe(target);
-
-
-    expect(
-      target?.getAttribute('tabindex')
-    ).toBe('-1');
-  });
 
   it('mostra subito l\'articolo in cache e lo aggiorna quando arriva la versione remota', () => {
     const cachedArticle: Article = {
