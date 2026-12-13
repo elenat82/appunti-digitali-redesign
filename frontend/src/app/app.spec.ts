@@ -11,6 +11,7 @@ import {
   ProfileState
 } from './core/data-access/profile-repository.service';
 import { provideRouter } from '@angular/router';
+import { environment } from '../environments/environment';
 
 describe('App', () => {
   const contentRepositoryMock = {
@@ -256,6 +257,10 @@ describe('App', () => {
         {
           provide: SearchService,
           useValue: searchMock
+        },
+        {
+          provide: ProfileRepositoryService,
+          useValue: profileRepositoryMock
         }
       ]
     }).compileComponents();
@@ -431,6 +436,92 @@ describe('App', () => {
       }
       finally {
         vi.unstubAllGlobals();
+      }
+    }
+  );
+
+  it.each([true, false])(
+    'gestisce il messaggio per gli sviluppatori con production=%s',
+    (production) => {
+      const originalProduction =
+        environment.production;
+
+      environment.production = production;
+
+      const consoleSpy =
+        vi.spyOn(console, 'info')
+          .mockImplementation(() => { });
+
+      try {
+        const fixture =
+          TestBed.createComponent(App);
+
+        fixture.detectChanges();
+
+        const developerMessages = () =>
+          consoleSpy.mock.calls.filter(
+            ([message]) =>
+              typeof message === 'string' &&
+              message.startsWith('%cAppunti Digitali')
+          );
+
+        expect(developerMessages()).toHaveLength(0);
+
+        const profile = {
+          email: 'developer@example.com',
+          github: '',
+          linkedin: '',
+          fullName: 'Developer',
+          presentation: '',
+          professionalRole: '',
+          phone: '',
+          cvUrl: '',
+          pictureUrl: ''
+        };
+
+        profileState$.next({
+          status: 'ready',
+          profile
+        });
+
+        fixture.detectChanges();
+
+        expect(developerMessages())
+          .toHaveLength(production ? 1 : 0);
+
+        // Simula l'arrivo della versione remota del profilo dopo quella in cache.
+        profileState$.next({
+          status: 'ready',
+          profile: {
+            ...profile,
+            email: 'updated@example.com'
+          }
+        });
+
+        fixture.detectChanges();
+
+        expect(developerMessages())
+          .toHaveLength(production ? 1 : 0);
+
+        if (production) {
+          expect(consoleSpy)
+            .toHaveBeenCalledWith(
+              expect.stringContaining(
+                'https://github.com/elenat82/appunti-digitali-redesign'
+              ),
+              expect.any(String),
+              '',
+              expect.any(String),
+              '',
+              'developer@example.com'
+            );
+        }
+      }
+      finally {
+        environment.production =
+          originalProduction;
+
+        consoleSpy.mockRestore();
       }
     }
   );

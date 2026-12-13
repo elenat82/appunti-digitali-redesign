@@ -2,17 +2,19 @@ import {
   isPlatformBrowser
 } from '@angular/common';
 import { Component, computed, effect, inject, PLATFORM_ID, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   catchError,
   distinctUntilChanged,
+  filter,
   from,
   map,
   mergeMap,
   of,
   scan,
   shareReplay,
-  switchMap
+  switchMap,
+  take
 } from 'rxjs';
 import { RouterOutlet } from '@angular/router';
 
@@ -24,6 +26,8 @@ import { Sidebar } from './shared/components/sidebar/sidebar';
 import { Header } from './layout/header/header';
 import { Footer } from './layout/footer/footer';
 import { CodePenConsentPrompt } from './features/article/components/codepen-consent-prompt/codepen-consent-prompt';
+import { ProfileRepositoryService } from './core/data-access/profile-repository.service';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -197,5 +201,65 @@ export class App {
         : 'smooth'
     });
   }
+
+  private readonly profileRepository = inject(ProfileRepositoryService);
+
+  constructor() {
+    if (
+      environment.production &&
+      isPlatformBrowser(this.platformId)
+    ) {
+      this.profileRepository.state$
+        .pipe(
+          map(state =>
+            state.profile?.email.trim() ?? ''
+          ),
+          filter(email => email.length > 0),
+          take(1),
+          takeUntilDestroyed()
+        )
+        .subscribe(email => {
+          this.printDeveloperMessage(email);
+        });
+    }
+  }
+
+  /**
+ * Invita gli sviluppatori che consultano la console a condividere feedback sul progetto.
+ * Il messaggio viene mostrato una sola volta all'avvio dell'applicazione in produzione.
+ */
+  private printDeveloperMessage(
+  email: string
+): void {
+  console.info(
+    [
+      '%cAppunti Digitali%c',
+      '',
+      '%cCiao, developer!%c',
+      '',
+      'Hai trovato un bug, hai suggerimenti o vuoi condividere un feedback sul codice?',
+      'Mi farebbe piacere conoscere la tua opinione!',
+      '',
+      'Email: %s',
+      'GitHub: https://github.com/elenat82/appunti-digitali-redesign'
+    ].join('\n'),
+    [
+      'background-color: #284283',
+      'color: #ffbdde',
+      'font-size: 24px',
+      'font-weight: bold',
+      'padding: 8px 16px',
+      'border-radius: 4px'
+    ].join(';'),
+    '',
+    [
+      'color: #008b8b',
+      'font-size: 20px',
+      'font-weight: bold'
+    ].join(';'),
+    '',
+    email
+  );
+}
 
 }
